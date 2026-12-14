@@ -1,0 +1,16 @@
+\pdfbookmark[1]{Research question}{intro}
+\topic{01\quad /\quad MASKED DIFFUSION LANGUAGE MODELS}
+{\fontsize{36}{39}\selectfont\bfseries Temporal RoPE\par}
+{\fontsize{20}{24}\selectfont Encoding token commitment order in masked\\diffusion language models\par}
+\ifx\ReportAuthor\empty\else{\sffamily\bfseries\ReportAuthor\par}\fi
+\vspace{5pt}
+\lead{A model filling in an equation can write the result before either operand. Once the blanks are filled, how can it tell which number came first?}
+\sub{Abstract}
+We developed a rotary attention mechanism that gives a masked diffusion language model access to the step at which each token was fixed. To test what the model retained, we reassigned timestamps while holding every visible token and position constant. A linear probe on the final layer reached a matched AUROC of \textbf{0.886} for our main design, compared with \textbf{0.500} with time disabled.
+
+We compared five designs under a common training protocol. A centered score applied to all eligible pairs improved GSM8K accuracy by \textbf{7.42 percentage points} over our first temporal design on a 256-question development panel. We did not find a consistent gain over the original model. Two decisions illustrate why timing alone can be ambiguous. Repeating a recently committed digit can preserve a correct calculation or carry an error into the answer.
+\sub{Two histories behind one visible sequence}
+Masked diffusion models iteratively fill missing tokens.\refn{1} Prior work shows that hidden states can encode overall denoising progress.\refn{2} We ask a finer question. Given the same partially filled sequence at the same step, can attention distinguish which of two visible tokens arrived more recently?
+\fig{clocks}{1}{A controlled example. The numbers below each token record its commitment step. Swapping the two operand timestamps leaves the text, positions, mask and global step unchanged.}
+\sub{A second coordinate for attention}
+At each step, the decoder records the chosen position and token. We call this event a \emph{commitment} because that position stays fixed. Each visible token then has a position in the text and a timestamp in the decoding process. Only completed events enter the history. The timestamp describes observable decoder behavior, without assuming when the model internally solved a problem.

@@ -1,0 +1,27 @@
+\pdfbookmark[1]{Architecture and adaptation}{architecture}
+\topic{02\quad /\quad ARCHITECTURE AND TRAINING}
+\titleline{Adding time without counting content twice}
+Rotary position embeddings rotate queries and keys so their dot product depends on relative position.\refn{3} Our first temporal design, R1, added a second rotated dot product. At a time gap of zero, that term still contributes the full content score. We removed this extra contribution by subtracting the unrotated dot product.
+\vspace{-2pt}
+\[
+ S_{ij}=\underbrace{\frac{q_i^\top R_p(p_j-p_i)k_j}{\sqrt{d}}}_{\text{spatial attention}}+
+ \underbrace{\lambda G_{ij}\frac{q_i^\top [R_t(\tau_j-\tau_i)-I]k_j}{\sqrt{d}}}_{\text{centered temporal contribution}} .
+\]
+Here $d$ is the head dimension and $G$ selects eligible pairs. Both terms share the original queries and keys. At equal timestamps the added term vanishes. For other gaps its sign and magnitude depend on token content. C1 assigns the next step to masks, actual commit steps to revealed content, and zero to prompt and generated padding tokens.
+\sub{A matched five-design comparison}
+We initialized each variant from the same Qwen3-0.6B masked diffusion checkpoint.\refn{4} A frozen copy supplied full-vocabulary targets at every unresolved position. Each update averaged forward KL divergence over eight teacher states and eight states from the evolving student. Each variant received \textbf{2,900 updates} and \textbf{46,400 state exposures}, with $\lambda=0.5$. The student trajectories could differ.
+\begin{tab}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}llrr@{}}
+\toprule
+\textbf{Design}&\textbf{Temporal score}&\textbf{Eligible pairs and padding rule}&\textbf{Correct}&\textbf{Accuracy}\\
+\midrule
+R1 & Raw & Mask queries to history keys & 60/256 & 23.44\%\\
+R2 & Centered & Mask queries to history keys & 67/256 & 26.17\%\\
+\hi{C1} & Centered & All legal pairs, padding time 0 & \hi{79/256} & \hi{30.86\%}\\
+C2 & Centered & All legal pairs, padding time $t$ & 77/256 & 30.08\%\\
+C3 & Centered & Exclude pairs involving padding & 69/256 & 26.95\%\\
+\bottomrule\end{tabular*}
+\end{tab}
+\note{Table 1. Strict GSM8K exact match at update 2,900. All variants share the same development questions. Here $t$ denotes the current decoding step. Physical attention masks always apply.}
+\fig{recovery}{2}{Selected trajectories on the 64 questions monitored during training. R2 reduces the initial disruption relative to R1. C1 reaches 21 correct by update 912 and finishes at 24.}
+On the full panel, C1 solved 36 questions that R1 missed and lost 17 that R1 solved. The paired difference was \hi{+7.42 points} (95\% interval +1.95 to +12.89). Outside the monitored 64 questions, C1 led by 12 on the remaining 192. This comparison combines centering and wider interaction coverage.

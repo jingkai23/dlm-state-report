@@ -1,0 +1,24 @@
+\pdfbookmark[1]{Two decisions under replay}{digits}
+\topic{04\quad /\quad DIGIT-LEVEL ANALYSIS}
+\titleline{When should a model repeat a digit?}
+\lead{In both decisions that changed correctness, the original model repeated the digit it had just committed elsewhere. In one problem that was a mistake. In the other it was exactly the right move.}
+\fig{digits}{4}{Probability assigned to the correct digit by C1 at two fixed states. Only the clock input changes. Both examples come from the same 77-position analysis on page 3.}
+\sub{A misleading repetition}
+Two angles of a triangle are in a $2{:}1$ ratio and the third is $60^\circ$. The smaller angle is $40^\circ$ and the larger one is $80^\circ$. At step 172 the decoder committed a 4 in the intermediate result 40. At step 173 it needed the tens digit of the larger angle. The original model repeated 4, yielding 40. With the actual timestamps, C1 ranked \hi{8} first.
+\sub{A necessary repetition}
+A bottle of shampoo is used at a rate of $1/12$ per day. Using $1/3+1/4$ of a bottle takes seven days. The decoder had just written 7 in its calculation. This time the final answer needed the very same digit. With time disabled C1 assigned nearly all probability to \hi{7}. Restoring the timestamps pushed it out of first place.
+\sub{Does the pattern extend beyond these examples?}
+We excluded the 50 discovery problems and examined historical traces. Within each eligible problem we compared errors on answer digits that matched the immediately preceding commit with errors on the other digits. The two positions can be far apart in the text.
+\begin{tab}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}rrrr@{}}
+\toprule
+\textbf{Model and panel}&\textbf{Problems}&\textbf{Repeat}&\textbf{Other}&\textbf{Gap in points [95\% CI]}\\
+\midrule
+Base, training split &219 &42.7\% &29.6\% &+13.1 [5.9, 20.4]\\
+Base, test subset &121 &43.7\% &27.5\% &+16.2 [7.9, 24.7]\\
+C1, test subset &119 &51.7\% &37.1\% &+14.6 [4.2, 24.8]\\
+C2, test subset &115 &42.5\% &36.0\% &+6.4 [−3.3, 16.4]\\
+\bottomrule\end{tabular*}
+\end{tab}
+\note{Table 2. Mean within-problem digit error rates, with 10,000 question bootstrap draws. We required an alignable integer answer of the reference length and both types of digits. Eligible problems vary by model.}
+These associations are exploratory. Restricting the previous commit to a digit weakens the pattern. Matching digits alone cannot establish that the model copied a token.

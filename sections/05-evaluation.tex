@@ -1,0 +1,30 @@
+\pdfbookmark[1]{End-to-end evaluation}{evaluation}
+\topic{05\quad /\quad END-TO-END EVALUATION}
+\titleline{From local predictions to full solutions}
+\lead{Two checkpoints can differ in their use of time and in what they learned during training. We test the effect of changing the input clock again with the weights held fixed.}
+\sub{Three comparisons with different baselines}
+We evaluated five-shot GSM8K solutions\refn{5} with greedy decoding, committing one high-confidence token per step over a 256-position response. We scored the final numeric answer by strict exact match. Each row compares the final C1 checkpoint with a specified reference on the same questions.
+\begin{tab}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+\textbf{Panel}&\textbf{Reference}&\textbf{Ref.}&\textbf{C1}&\textbf{Gap in points [95\% CI]}\\
+\midrule
+Development, 256 & R1 & 60 & 79 &\hi{+7.42 [1.95, 12.89]}\\
+Held-out train split, 100 & Base & 32 & 35 &+3.00 [−5.00, 11.00]\\
+Test subset, 500 & Base & 149 & 138 &−2.20 [−5.60, 1.00]\\
+\bottomrule\end{tabular*}
+\end{tab}
+\note{Table 3. Counts of correct answers and paired question bootstrap intervals. The 100 questions are a subset of the 256 and include the 64 monitored questions. Intervals describe question sampling, with no adjustment for model selection or training variability.}
+\sub{Isolating the clock at inference}
+We ran full generation on a separate set of 256 questions with no question IDs in common with the development panel. Switching on the clock in the same C1 checkpoint changed 161 extracted answers. Of those, 101 remained wrong, 31 became correct and 29 became incorrect. This gave \textbf{83 versus 81} correct (+0.78 points, 95\% interval −5.08 to 6.64). 
+
+Reshuffling timestamps at each step yielded 59.3 correct on average over three runs. This intervention also breaks consistency across steps, so its cost cannot be attributed solely to the loss of order.
+\highlight{\textbf{What the comparisons establish.} C1 retains information about commitment order and improves on the first temporal design. The current evidence does not establish a reliable accuracy gain over the original model or over C1 with its clock disabled.}
+\sub{A focused next experiment}
+Can attention use timing to distinguish a useful intermediate result from a distracting one? At a fixed answer position, swap the timestamp of the recent digit with an earlier one. Compare the change in correct-digit probability with a matched swap involving unrelated tokens. Define the two types of reuse in advance and evaluate on fresh questions before committing to further training.
+\sub{References and model}
+\note{[1]\enspace Sahoo et al. (2024). \href{https://arxiv.org/abs/2406.07524}{Simple and Effective Masked Diffusion Language Models.}\\
+{}[2]\enspace Rulli et al. (2026). \href{https://arxiv.org/abs/2607.01774}{Subliminal Clocks: Latent Time Modelling in Diffusion Language Models.}\\
+{}[3]\enspace Su et al. (2021). \href{https://arxiv.org/abs/2104.09864}{RoFormer: Enhanced Transformer with Rotary Position Embedding.}\\
+{}[4]\enspace dllm-hub. \href{https://huggingface.co/dllm-hub/Qwen3-0.6B-diffusion-mdlm-v0.1}{Qwen3-0.6B-diffusion-mdlm-v0.1}. Model card and checkpoint.\\
+{}[5]\enspace Cobbe et al. (2021). \href{https://arxiv.org/abs/2110.14168}{Training Verifiers to Solve Math Word Problems.}}
