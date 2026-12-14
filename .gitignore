@@ -1,0 +1,10 @@
+build/
+__pycache__/
+*.py[cod]
+*.aux
+*.out
+*.log
+*.synctex.gz
+.DS_Store
+.env
+.venv/
