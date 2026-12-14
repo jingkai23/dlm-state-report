@@ -73,3 +73,5 @@ sh build.sh
 ~~~
 
 The model and research references appear on page 5 of the [report](Temporal_RoPE.pdf).
+
+For a combined check in a fresh checkout with NumPy, pandas, PyTorch and XeLaTeX installed, run `sh verify.sh`. This also rebuilds the PDF from the included figures.

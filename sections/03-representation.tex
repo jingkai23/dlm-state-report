@@ -4,12 +4,12 @@
 \lead{The teacher never sees the timestamps. Does the student retain a readable record of commitment order as it learns to imitate the teacher?}
 \sub{Separating order from token identity}
 For a fixed generation state, we selected three committed tokens and reassigned their timestamps in all six possible orders. Every pair appears in each order three times. A predictor that uses only the text, position or global step therefore sees identical inputs for opposite labels.
- 
+
 We fitted a ridge probe to hidden states at a fixed masked query and two event positions. The probe received no timestamps. We kept variants of the same question together when splitting data and used 26 common held-out cases for the final-layer comparison. Matched AUROC measures how well the probe ranks opposite orders within a fixed context. Tied scores receive half credit.
 \fig{readout}{3}{The order probe and the model output answer different questions. Total variation measures how much the vocabulary distribution changes under timestamp perturbations. Smaller values indicate a smaller response.}
 \sub{An informative contrast}
 For C1, the final-layer probe reached \textbf{0.886 matched AUROC} after adaptation (95\% interval 0.860 to 0.934). With the time path disabled, changing the timestamps left the representation unchanged and the score was exactly 0.500. The corresponding C1 balanced classification accuracy was 64.0\%. AUROC describes ranking, whereas accuracy also depends on a threshold.
- 
+
 Across the three broad-coverage designs, order remained readable while the average output response fell by roughly half. A small change in the output distribution can coexist with a strong signal in the residual stream.
 \sub{Reading the model's own predictions}
 Next we removed the probe. On 38 problems with 77 aligned answer digits, we replayed the original model's state immediately before each digit was committed. Holding the visible sequence fixed let us compare C1 with the same weights under different clock inputs.

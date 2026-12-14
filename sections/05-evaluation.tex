@@ -16,7 +16,7 @@ Test subset, 500 & Base & 149 & 138 &−2.20 [−5.60, 1.00]\\
 \end{tab}
 \note{Table 3. Counts of correct answers and paired question bootstrap intervals. The 100 questions are a subset of the 256 and include the 64 monitored questions. Intervals describe question sampling, with no adjustment for model selection or training variability.}
 \sub{Isolating the clock at inference}
-We ran full generation on a separate set of 256 questions with no question IDs in common with the development panel. Switching on the clock in the same C1 checkpoint changed 161 extracted answers. Of those, 101 remained wrong, 31 became correct and 29 became incorrect. This gave \textbf{83 versus 81} correct (+0.78 points, 95\% interval −5.08 to 6.64). 
+We ran full generation on a separate set of 256 questions with no question IDs in common with the development panel. Switching on the clock in the same C1 checkpoint changed 161 extracted answers. Of those, 101 remained wrong, 31 became correct and 29 became incorrect. This gave \textbf{83 versus 81} correct (+0.78 points, 95\% interval −5.08 to 6.64).
 
 Reshuffling timestamps at each step yielded 59.3 correct on average over three runs. This intervention also breaks consistency across steps, so its cost cannot be attributed solely to the loss of order.
 \highlight{\textbf{What the comparisons establish.} C1 retains information about commitment order and improves on the first temporal design. The current evidence does not establish a reliable accuracy gain over the original model or over C1 with its clock disabled.}
