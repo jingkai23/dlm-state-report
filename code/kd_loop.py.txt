@@ -1,0 +1,46 @@
+        kl_by_source = {"correct_teacher_replay": [], "student_self_generated": []}
+        unresolved_by_source = {key: 0 for key in kl_by_source}
+        state_keys = []
+        for row in rows:
+            source = row["source_state"]
+            trace_map = teacher_traces if source == "correct_teacher_replay" else student_traces
+            if source not in kl_by_source or row["case_id"] not in trace_map:
+                raise RuntimeError(f"stage input trace missing for {source}/{row['case_id']}")
+            trace = trace_map[row["case_id"]]
+            step = int(row["step"])
+            state = pipeline.build_state(trace, step)
+            if state["step"] != step or len(state["raw"]) != 256 or not state["unresolved"]:
+                raise RuntimeError(f"invalid reconstructed state {source}/{row['case_id']}/{step}")
+            x, attention, temporal_meta, logits_index = pipeline.batch_for_state(state, temporal)
+            unresolved_by_source[source] += len(state["unresolved"])
+            state_keys.append((source, row["case_id"], step))
+
+            with torch.no_grad(), torch.autocast("cuda", dtype=torch.bfloat16):
+                teacher_logits = teacher(
+                    input_ids=x,
+                    attention_mask=attention,
+                    temporal_metadata=temporal_meta,
+                    lambda_time=0.0,
+                ).logits[0, logits_index]
+                teacher_logp = torch.log_softmax(teacher_logits.float(), dim=-1).detach()
+            del teacher_logits
+
+            with torch.autocast("cuda", dtype=torch.bfloat16):
+                student_logits = student(
+                    input_ids=x,
+                    attention_mask=attention,
+                    temporal_metadata=temporal_meta,
+                    lambda_time=0.5,
+                ).logits[0, logits_index]
+                student_logp = torch.log_softmax(student_logits.float(), dim=-1)
+                per_position = F.kl_div(student_logp, teacher_logp, reduction="none", log_target=True).sum(-1)
+            if not torch.isfinite(per_position).all():
+                raise FloatingPointError(f"nonfinite KL at {source}/{row['case_id']}/{step}")
+            state_kl = per_position.mean()
+            if not torch.isfinite(state_kl):
+                raise FloatingPointError("nonfinite per-state KL")
+            kl_by_source[source].append(float(state_kl.detach()))
+            (state_kl * (0.5 / 8.0)).backward()
+            del x, attention, temporal_meta, logits_index, state, teacher_logp
+            del student_logits, student_logp, per_position, state_kl
+

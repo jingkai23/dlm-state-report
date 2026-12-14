@@ -1,0 +1,4 @@
+arm,auroc_initial,auroc_adapted,balanced_accuracy_adapted,what_tv_initial,what_tv_adapted,where_flip_initial,where_flip_adapted
+C1,0.849,0.886,0.640,0.072,0.036,0.312,0.223
+C2,0.865,0.895,0.662,0.071,0.034,0.300,0.158
+C3,0.866,0.887,0.643,0.069,0.029,0.323,0.177
