@@ -24,6 +24,10 @@ We assign each visible token a second coordinate, the step at which the decoder 
 
 On a separate 256-question panel, switching on the clock for the same trained model changed 161 extracted answers. It corrected 31 errors and introduced 29. This motivates testing whether the model can distinguish useful reuse from a misleading repetition at a fixed state. A consistent gain in end-to-end accuracy remains an open question.
 
+## Author contributions
+
+Jingkai Bao designed the temporal attention architecture, implemented and ran the experiments, and analyzed the results. Yuheng Li guided experimental design and advised on controls, evaluation, and refinements to the research methods.
+
 ## Explore the experiments
 
 | Question | Implementation | Evidence |

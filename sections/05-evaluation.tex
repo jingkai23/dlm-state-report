@@ -22,6 +22,8 @@ Reshuffling timestamps at each step yielded 59.3 correct on average over three r
 \highlight{\textbf{What the comparisons establish.} C1 retains information about commitment order and improves on the first temporal design. The current evidence does not establish a reliable accuracy gain over the original model or over C1 with its clock disabled.}
 \sub{A focused next experiment}
 Can attention use timing to distinguish a useful intermediate result from a distracting one? At a fixed answer position, swap the timestamp of the recent digit with an earlier one. Compare the change in correct-digit probability with a matched swap involving unrelated tokens. Define the two types of reuse in advance and evaluate on fresh questions before committing to further training.
+\sub{Author contributions}
+\note{Jingkai Bao designed the temporal attention architecture, implemented and ran the experiments, and analyzed the results. Yuheng Li guided experimental design and advised on controls, evaluation, and refinements to the research methods.}
 \sub{References and model}
 \note{[1]\enspace Sahoo et al. (2024). \href{https://arxiv.org/abs/2406.07524}{Simple and Effective Masked Diffusion Language Models.}\\
 {}[2]\enspace Rulli et al. (2026). \href{https://arxiv.org/abs/2607.01774}{Subliminal Clocks: Latent Time Modelling in Diffusion Language Models.}\\
